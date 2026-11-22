@@ -5,8 +5,20 @@ services:
       - "${APP_PORT}:8000"
     environment:
       GREETING: "${GREETING}"
+      STORAGE: redis
+      REDIS_URL: redis://redis:6379/0
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/readyz', timeout=5)"]
+      interval: 5s
+
+  redis:
+    image: redis:7.4-alpine
+    command: redis-server --appendonly yes
     volumes:
       - data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
 
 volumes:
   data:
